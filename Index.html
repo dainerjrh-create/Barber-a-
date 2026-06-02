@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BarberCash — Control de Ganancias</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --negro: #0a0a0a;
+    --carbón: #111111;
+    --gris-oscuro: #1a1a1a;
+    --gris-medio: #2a2a2a;
+    --borde: #2f2f2f;
+    --dorado: #c9a84c;
+    --dorado-claro: #e8c87a;
+    --dorado-dim: #8a6f2e;
+    --blanco: #f0ece4;
+    --gris-texto: #888;
+    --verde: #4caf7a;
+    --rojo: #e05252;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--negro);
+    color: var(--blanco);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Fondo con textura */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      repeating-linear-gradient(
+        45deg,
+        transparent,
+        transparent 60px,
+        rgba(201,168,76,0.02) 60px,
+        rgba(201,168,76,0.02) 61px
+      );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 0 0 80px;
+  }
+
+  /* HEADER */
+  header {
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid var(--borde);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: relative;
+  }
+
+  .logo-icon {
+    width: 44px;
+    height: 44px;
+    background: var(--dorado);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+    box-shadow: 0 4px 20px rgba(201,168,76,0.35);
+  }
+
+  .header-text h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    letter-spacing: 2px;
+    color: var(--dorado);
+    line-height: 1;
+  }
+
+  .header-text p {
+    font-size: 11px;
+    color: var(--gris-texto);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .mes-badge {
+    margin-left: auto;
+    background: var(--gris-medio);
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12px;
+    color: var(--dorado-claro);
+    font-weight: 500;
+    text-align: center;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .mes-badge:hover { background: var(--gris-oscuro); }
+  .mes-badge span { display: block; font-size: 10px; color: var(--gris-texto); }
+
+  /* RESUMEN TOP */
+  .resumen-top {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1px;
+    background: var(--borde);
+    border-bottom: 1px solid var(--borde);
+  }
+
+  .stat-box {
+    background: var(--carbón);
+    padding: 18px 14px;
+    text-align: center;
+  }
+
+  .stat-box .num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    letter-spacing: 1px;
+    line-height: 1;
+  }
+
+  .stat-box .lbl {
+    font-size: 10px;
+    color: var(--gris-texto);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 4px;
+  }
+
+  .stat-box.dorado .num { color: var(--dorado); }
+  .stat-box.verde .num { color: var(--verde); }
+  .stat-box.blanco .num { color: var(--blanco); }
+
+  /* INPUT SECTION */
+  .input-section {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--borde);
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px;
+    letter-spacing: 3px;
+    color: var(--dorado-dim);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .dia-selector {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .dia-selector label {
+    font-size: 13px;
+    color: var(--gris-texto);
+    white-space: nowrap;
+  }
+
+  .dia-selector select {
+    flex: 1;
+    background: var(--gris-medio);
+    border: 1px solid var(--borde);
+    color: var(--blanco);
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+  }
+
+  .corte-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+    animation: slideIn 0.2s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .precio-input {
+    flex: 1;
+    position: relative;
+  }
+
+  .precio-input span {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--dorado);
+    font-weight: 600;
+    font-size: 15px;
+    pointer-events: none;
+  }
+
+  .precio-input input {
+    width: 100%;
+    background: var(--gris-medio);
+    border: 1px solid var(--borde);
+    color: var(--blanco);
+    padding: 11px 12px 11px 28px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .precio-input input:focus {
+    border-color: var(--dorado);
+    background: var(--gris-oscuro);
+  }
+
+  .precio-input input::placeholder { color: #444; }
+
+  .btn-quitar {
+    background: transparent;
+    border: 1px solid #3a2020;
+    color: #664040;
+    width: 40px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 18px;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+
+  .btn-quitar:hover {
+    background: rgba(224,82,82,0.15);
+    border-color: var(--rojo);
+    color: var(--rojo);
+  }
+
+  .btn-agregar {
+    width: 100%;
+    background: transparent;
+    border: 1px dashed var(--dorado-dim);
+    color: var(--dorado-dim);
+    padding: 10px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+
+  .btn-agregar:hover {
+    border-color: var(--dorado);
+    color: var(--dorado);
+    background: rgba(201,168,76,0.05);
+  }
+
+  .btn-guardar {
+    width: 100%;
+    background: var(--dorado);
+    border: none;
+    color: var(--negro);
+    padding: 13px;
+    border-radius: 10px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 20px rgba(201,168,76,0.3);
+  }
+
+  .btn-guardar:hover {
+    background: var(--dorado-claro);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 25px rgba(201,168,76,0.4);
+  }
+
+  .btn-guardar:active { transform: translateY(0); }
+
+  /* PREVIEW DÍA ACTUAL */
+  .preview-dia {
+    padding: 14px 24px;
+    background: rgba(201,168,76,0.04);
+    border-bottom: 1px solid var(--borde);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .preview-dia .label { font-size: 12px; color: var(--gris-texto); }
+
+  .preview-dia .valores {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+  }
+
+  .preview-dia .val-item { text-align: right; }
+  .preview-dia .val-item span { display: block; font-size: 10px; color: var(--gris-texto); }
+  .preview-dia .val-item strong {
+    font-size: 16px;
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 1px;
+  }
+
+  .preview-dia .val-item.v-total strong { color: var(--blanco); }
+  .preview-dia .val-item.v-ganancia strong { color: var(--verde); }
+
+  /* LISTA DE DÍAS */
+  .lista-section {
+    padding: 20px 24px 0;
+  }
+
+  .lista-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .btn-limpiar {
+    font-size: 11px;
+    color: var(--gris-texto);
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-decoration: underline;
+    font-family: 'DM Sans', sans-serif;
+    transition: color 0.2s;
+  }
+
+  .btn-limpiar:hover { color: var(--rojo); }
+
+  .dia-card {
+    background: var(--carbón);
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    margin-bottom: 8px;
+    overflow: hidden;
+    transition: all 0.2s;
+  }
+
+  .dia-card:hover { border-color: #444; }
+
+  .dia-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 16px;
+    cursor: pointer;
+  }
+
+  .dia-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .dia-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    color: var(--dorado);
+    line-height: 1;
+    min-width: 32px;
+  }
+
+  .dia-info { line-height: 1.3; }
+
+  .dia-info .cortes-count {
+    font-size: 11px;
+    color: var(--gris-texto);
+  }
+
+  .dia-info .dia-total {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--blanco);
+  }
+
+  .dia-card-nums {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+  }
+
+  .ganancia-chip {
+    background: rgba(76,175,122,0.12);
+    border: 1px solid rgba(76,175,122,0.25);
+    color: var(--verde);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .btn-eliminar-dia {
+    background: none;
+    border: none;
+    color: #444;
+    cursor: pointer;
+    font-size: 16px;
+    padding: 2px 4px;
+    transition: color 0.15s;
+  }
+
+  .btn-eliminar-dia:hover { color: var(--rojo); }
+
+  .dia-detalle {
+    display: none;
+    padding: 0 16px 14px;
+    border-top: 1px solid var(--borde);
+  }
+
+  .dia-detalle.abierto { display: block; }
+
+  .detalle-title {
+    font-size: 10px;
+    color: var(--gris-texto);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin: 10px 0 8px;
+  }
+
+  .cortes-lista {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .corte-chip {
+    background: var(--gris-medio);
+    border: 1px solid var(--borde);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 13px;
+    color: var(--blanco);
+  }
+
+  .detalle-nums {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+  }
+
+  .dn-item {
+    background: var(--gris-oscuro);
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+  }
+
+  .dn-item .dn-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 19px;
+    letter-spacing: 1px;
+  }
+
+  .dn-item .dn-lbl {
+    font-size: 10px;
+    color: var(--gris-texto);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 2px;
+  }
+
+  .dn-item:nth-child(1) .dn-val { color: var(--blanco); }
+  .dn-item:nth-child(2) .dn-val { color: var(--dorado); }
+  .dn-item:nth-child(3) .dn-val { color: var(--verde); }
+
+  /* ESTADO VACÍO */
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--gris-texto);
+  }
+
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; line-height: 1.6; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--verde);
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 100;
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    white-space: nowrap;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+  }
+
+  .toast.visible { transform: translateX(-50%) translateY(0); }
+  .toast.error { background: var(--rojo); }
+
+  /* MODAL MES */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 50;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .modal-overlay.visible { display: flex; }
+
+  .modal {
+    background: var(--carbón);
+    border: 1px solid var(--borde);
+    border-radius: 16px 16px 0 0;
+    width: 100%;
+    max-width: 480px;
+    padding: 24px;
+    animation: slideUp 0.25s ease;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(40px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .modal h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 2px;
+    color: var(--dorado);
+    margin-bottom: 18px;
+  }
+
+  .modal-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .mes-btn {
+    background: var(--gris-medio);
+    border: 1px solid var(--borde);
+    color: var(--blanco);
+    padding: 10px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+  }
+
+  .mes-btn:hover, .mes-btn.activo {
+    background: var(--dorado);
+    color: var(--negro);
+    border-color: var(--dorado);
+    font-weight: 600;
+  }
+
+  .modal-close {
+    width: 100%;
+    background: var(--gris-medio);
+    border: 1px solid var(--borde);
+    color: var(--gris-texto);
+    padding: 12px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  /* BARRA PROGRESO MES */
+  .progreso-mes {
+    padding: 0 24px 16px;
+  }
+
+  .prog-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--gris-texto);
+    margin-bottom: 6px;
+  }
+
+  .prog-bar {
+    height: 4px;
+    background: var(--gris-medio);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .prog-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--dorado-dim), var(--dorado));
+    border-radius: 2px;
+    transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @media (max-width: 360px) {
+    .dia-card-nums { gap: 10px; }
+    .ganancia-chip { font-size: 12px; padding: 3px 8px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo-icon">✂️</div>
+    <div class="header-text">
+      <h1>BarberCash</h1>
+      <p>Control de Ganancias</p>
+    </div>
+    <div class="mes-badge" onclick="abrirModal()">
+      <span>Mes activo</span>
+      <span id="mes-nombre-badge">—</span>
+    </div>
+  </header>
+
+  <!-- STATS TOP -->
+  <div class="resumen-top">
+    <div class="stat-box dorado">
+      <div class="num" id="stat-dias">0</div>
+      <div class="lbl">Días</div>
+    </div>
+    <div class="stat-box blanco">
+      <div class="num" id="stat-total">$0</div>
+      <div class="lbl">Ventas mes</div>
+    </div>
+    <div class="stat-box verde">
+      <div class="num" id="stat-ganancia">$0</div>
+      <div class="lbl">Ganancia 40%</div>
+    </div>
+  </div>
+
+  <!-- BARRA PROGRESO -->
+  <div class="progreso-mes">
+    <div class="prog-row">
+      <span>Progreso del mes</span>
+      <span id="prog-texto">0 / 31 días</span>
+    </div>
+    <div class="prog-bar">
+      <div class="prog-fill" id="prog-fill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <!-- INPUT SECTION -->
+  <div class="input-section">
+    <div class="section-title">➕ Registrar Cortes</div>
+
+    <div class="dia-selector">
+      <label>Día:</label>
+      <select id="dia-select"></select>
+    </div>
+
+    <div id="cortes-inputs"></div>
+
+    <button class="btn-agregar" onclick="agregarCampo()">
+      <span>+</span> Agregar otro corte
+    </button>
+
+    <div class="preview-dia" id="preview-dia" style="display:none">
+      <div class="label">Vista previa del día</div>
+      <div class="valores">
+        <div class="val-item v-total">
+          <span>Total vendido</span>
+          <strong id="prev-total">$0</strong>
+        </div>
+        <div class="val-item v-ganancia">
+          <span>Tu 40%</span>
+          <strong id="prev-ganancia">$0</strong>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-guardar" onclick="guardarDia()">GUARDAR DÍA</button>
+  </div>
+
+  <!-- LISTA DE DÍAS -->
+  <div class="lista-section">
+    <div class="lista-header">
+      <div class="section-title" style="margin:0">📅 Registro del Mes</div>
+      <button class="btn-limpiar" onclick="limpiarMes()">Limpiar mes</button>
+    </div>
+    <div id="lista-dias"></div>
+  </div>
+
+</div>
+
+<!-- MODAL MES -->
+<div class="modal-overlay" id="modal-overlay" onclick="cerrarModal(event)">
+  <div class="modal">
+    <h2>Seleccionar Mes</h2>
+    <div class="modal-grid" id="modal-meses"></div>
+    <button class="modal-close" onclick="cerrarModalBtn()">Cerrar</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
+                  'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const PORCENTAJE = 0.40;
+  const DIAS_MES = 31;
+
+  let mesActual = new Date().getMonth();
+  let anioActual = new Date().getFullYear();
+  let datos = {};
+
+  // -- STORAGE --
+  const KEY = () => `barbercash_${anioActual}_${mesActual}`;
+
+  function cargarDatos() {
+    const raw = localStorage.getItem(KEY());
+    datos = raw ? JSON.parse(raw) : {};
+  }
+
+  function guardarDatos() {
+    localStorage.setItem(KEY(), JSON.stringify(datos));
+  }
+
+  // -- INIT --
+  function init() {
+    cargarDatos();
+    generarSelectDias();
+    generarInputsIniciales();
+    renderizarLista();
+    actualizarStats();
+    actualizarMesBadge();
+  }
+
+  function generarSelectDias() {
+    const sel = document.getElementById('dia-select');
+    sel.innerHTML = '';
+    const diasMes = diasEnMes(mesActual, anioActual);
+    for (let i = 1; i <= diasMes; i++) {
+      const opt = document.createElement('option');
+      opt.value = i;
+      opt.textContent = `Día ${i}`;
+      if (i === new Date().getDate() && mesActual === new Date().getMonth()) {
+        opt.selected = true;
+      }
+      sel.appendChild(opt);
+    }
+    sel.addEventListener('change', actualizarPreview);
+  }
+
+  function diasEnMes(mes, anio) {
+    return new Date(anio, mes + 1, 0).getDate();
+  }
+
+  function generarInputsIniciales() {
+    document.getElementById('cortes-inputs').innerHTML = '';
+    agregarCampo();
+  }
+
+  function agregarCampo() {
+    const cont = document.getElementById('cortes-inputs');
+    const row = document.createElement('div');
+    row.className = 'corte-row';
+    row.innerHTML = `
+      <div class="precio-input">
+        <span>$</span>
+        <input type="number" placeholder="Precio del corte" min="0" step="1"
+          oninput="actualizarPreview()" onkeypress="if(event.key==='Enter') agregarCampo()">
+      </div>
+      <button class="btn-quitar" onclick="quitarCampo(this)" title="Quitar">×</button>
+    `;
+    cont.appendChild(row);
+    row.querySelector('input').focus();
+    actualizarPreview();
+  }
+
+  function quitarCampo(btn) {
+    const rows = document.querySelectorAll('.corte-row');
+    if (rows.length === 1) {
+      btn.closest('.corte-row').querySelector('input').value = '';
+      actualizarPreview();
+      return;
+    }
+    btn.closest('.corte-row').remove();
+    actualizarPreview();
+  }
+
+  function obtenerPreciosActuales() {
+    const inputs = document.querySelectorAll('.corte-row input');
+    return Array.from(inputs)
+      .map(i => parseFloat(i.value) || 0)
+      .filter(v => v > 0);
+  }
+
+  function actualizarPreview() {
+    const precios = obtenerPreciosActuales();
+    const total = precios.reduce((a, b) => a + b, 0);
+    const ganancia = total * PORCENTAJE;
+    const prev = document.getElementById('preview-dia');
+    if (total > 0) {
+      prev.style.display = 'flex';
+      document.getElementById('prev-total').textContent = formatear(total);
+      document.getElementById('prev-ganancia').textContent = formatear(ganancia);
+    } else {
+      prev.style.display = 'none';
+    }
+  }
+
+  function guardarDia() {
+    const precios = obtenerPreciosActuales();
+    if (precios.length === 0) {
+      mostrarToast('Agrega al menos un corte 💈', true);
+      return;
+    }
+    const dia = parseInt(document.getElementById('dia-select').value);
+    const total = precios.reduce((a, b) => a + b, 0);
+
+    if (datos[dia]) {
+      // Acumular al día existente
+      datos[dia].cortes = datos[dia].cortes.concat(precios);
+      datos[dia].total = datos[dia].cortes.reduce((a, b) => a + b, 0);
+      datos[dia].ganancia = datos[dia].total * PORCENTAJE;
+    } else {
+      datos[dia] = {
+        cortes: precios,
+        total: total,
+        ganancia: total * PORCENTAJE
+      };
+    }
+
+    guardarDatos();
+    renderizarLista();
+    actualizarStats();
+    generarInputsIniciales();
+    document.getElementById('preview-dia').style.display = 'none';
+    mostrarToast(`✅ Día ${dia} guardado — ${formatear(datos[dia].ganancia)} tu ganancia`);
+  }
+
+  function renderizarLista() {
+    const cont = document.getElementById('lista-dias');
+    const diasOrdenados = Object.keys(datos).map(Number).sort((a, b) => b - a);
+
+    if (diasOrdenados.length === 0) {
+      cont.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">💈</div>
+          <p>Sin registros aún.<br>Agrega tu primer día de trabajo.</p>
+        </div>`;
+      return;
+    }
+
+    cont.innerHTML = diasOrdenados.map(dia => {
+      const d = datos[dia];
+      const conteo = d.cortes.length;
+      return `
+        <div class="dia-card" id="card-dia-${dia}">
+          <div class="dia-card-header" onclick="toggleDetalle(${dia})">
+            <div class="dia-label">
+              <div class="dia-num">${dia}</div>
+              <div class="dia-info">
+                <div class="dia-total">${formatear(d.total)}</div>
+                <div class="cortes-count">${conteo} corte${conteo !== 1 ? 's' : ''} • ${MESES[mesActual]}</div>
+              </div>
+            </div>
+            <div class="dia-card-nums">
+              <div class="ganancia-chip">+${formatear(d.ganancia)}</div>
+              <button class="btn-eliminar-dia" onclick="eliminarDia(event, ${dia})" title="Eliminar">✕</button>
+            </div>
+          </div>
+          <div class="dia-detalle" id="detalle-${dia}">
+            <div class="detalle-title">Cortes registrados</div>
+            <div class="cortes-lista">
+              ${d.cortes.map(c => `<span class="corte-chip">${formatear(c)}</span>`).join('')}
+            </div>
+            <div class="detalle-nums">
+              <div class="dn-item">
+                <div class="dn-val">${conteo}</div>
+                <div class="dn-lbl">Cortes</div>
+              </div>
+              <div class="dn-item">
+                <div class="dn-val">${formatear(d.total)}</div>
+                <div class="dn-lbl">Vendido</div>
+              </div>
+              <div class="dn-item">
+                <div class="dn-val">${formatear(d.ganancia)}</div>
+                <div class="dn-lbl">Tu 40%</div>
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function toggleDetalle(dia) {
+    const det = document.getElementById(`detalle-${dia}`);
+    det.classList.toggle('abierto');
+  }
+
+  function eliminarDia(e, dia) {
+    e.stopPropagation();
+    if (!confirm(`¿Eliminar el registro del día ${dia}?`)) return;
+    delete datos[dia];
+    guardarDatos();
+    renderizarLista();
+    actualizarStats();
+    mostrarToast(`Día ${dia} eliminado`);
+  }
+
+  function actualizarStats() {
+    const dias = Object.keys(datos).length;
+    const totalMes = Object.values(datos).reduce((a, d) => a + d.total, 0);
+    const gananciaMes = Object.values(datos).reduce((a, d) => a + d.ganancia, 0);
+    const diasMes = diasEnMes(mesActual, anioActual);
+
+    document.getElementById('stat-dias').textContent = dias;
+    document.getElementById('stat-total').textContent = formatearK(totalMes);
+    document.getElementById('stat-ganancia').textContent = formatearK(gananciaMes);
+    document.getElementById('prog-texto').textContent = `${dias} / ${diasMes} días`;
+    document.getElementById('prog-fill').style.width = `${Math.min(100, (dias / diasMes) * 100)}%`;
+  }
+
+  function actualizarMesBadge() {
+    document.getElementById('mes-nombre-badge').textContent = `${MESES[mesActual]} ${anioActual}`;
+    generarBotonesMeses();
+  }
+
+  // -- MODAL MES --
+  function generarBotonesMeses() {
+    const cont = document.getElementById('modal-meses');
+    cont.innerHTML = MESES.map((m, i) => `
+      <button class="mes-btn ${i === mesActual ? 'activo' : ''}" onclick="cambiarMes(${i})">${m}</button>
+    `).join('');
+  }
+
+  function cambiarMes(i) {
+    mesActual = i;
+    cargarDatos();
+    actualizarMesBadge();
+    generarSelectDias();
+    renderizarLista();
+    actualizarStats();
+    cerrarModalBtn();
+  }
+
+  function abrirModal() {
+    generarBotonesMeses();
+    document.getElementById('modal-overlay').classList.add('visible');
+  }
+
+  function cerrarModal(e) {
+    if (e.target === document.getElementById('modal-overlay')) cerrarModalBtn();
+  }
+
+  function cerrarModalBtn() {
+    document.getElementById('modal-overlay').classList.remove('visible');
+  }
+
+  function limpiarMes() {
+    if (!confirm(`¿Borrar todos los registros de ${MESES[mesActual]}?`)) return;
+    datos = {};
+    guardarDatos();
+    renderizarLista();
+    actualizarStats();
+    mostrarToast(`${MESES[mesActual]} limpiado`);
+  }
+
+  // -- UTILS --
+  function formatear(n) {
+    if (n >= 1000) return '$' + (n / 1000).toFixed(n % 1000 === 0 ? 0 : 1) + 'k';
+    return '$' + n.toLocaleString('es-MX', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  }
+
+  function formatearK(n) {
+    if (n >= 10000) return '$' + (n / 1000).toFixed(1) + 'k';
+    return '$' + n.toLocaleString('es-MX', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  }
+
+  let toastTimer = null;
+  function mostrarToast(msg, error = false) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast visible' + (error ? ' error' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.className = 'toast'; }, 2800);
+  }
+
+  // START
+  init();
+</script>
+</body>
+</html>
